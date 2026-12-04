@@ -98,6 +98,20 @@ describe("goose.job", function()
     assert.equal("test-session-123", args[name_index + 1], "Session ID should match active session name")
   end)
 
+  it("passes provider and model only for the session with an override", function()
+    state.session_models = { ["session-a"] = { provider = "p", model = "m" } }
+
+    state.active_session = { name = "session-a" }
+    local args = job.build_args("hi")
+    local joined = table.concat(args, " ")
+    assert.truthy(joined:find("--provider p --model m", 1, true))
+
+    state.active_session = { name = "session-b" }
+    joined = table.concat(job.build_args("hi"), " ")
+    assert.falsy(joined:find("--provider", 1, true))
+    assert.falsy(joined:find("--model", 1, true))
+  end)
+
   it("handles new session creation correctly", function()
     -- Ensure no active session
     state.active_session = nil

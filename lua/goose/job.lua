@@ -22,6 +22,11 @@ function M.build_args(message)
     table.insert(args, "--name")
     table.insert(args, state.active_session.name)
     table.insert(args, "--resume")
+
+    local override = state.session_models[state.active_session.name]
+    if override then
+      vim.list_extend(args, { "--provider", override.provider, "--model", override.model })
+    end
   end
 
   return args
