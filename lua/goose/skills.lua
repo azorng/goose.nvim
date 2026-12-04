@@ -3,8 +3,10 @@ local context = require('goose.context')
 local M = {}
 
 local SKILLS_DIRS = {
+  "./.agents/skills",
   "./.goose/skills",
   "./.claude/skills",
+  vim.fn.expand("~/.agents/skills"),
   vim.fn.expand("~/.config/goose/skills"),
   vim.fn.expand("~/.claude/skills"),
 }
@@ -56,11 +58,13 @@ local function scan_skills_dir(dir)
 
   local skills = {}
   while true do
-    local name, type = vim.loop.fs_scandir_next(handle)
+    local name = vim.loop.fs_scandir_next(handle)
     if not name then break end
 
-    if type == "directory" then
-      local metadata = read_skill_metadata(dir .. "/" .. name)
+    local path = dir .. "/" .. name
+    local stat = vim.loop.fs_stat(path) -- Follow skill-directory symlinks.
+    if stat and stat.type == "directory" then
+      local metadata = read_skill_metadata(path)
       if metadata then
         table.insert(skills, metadata)
       end
