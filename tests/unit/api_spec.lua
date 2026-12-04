@@ -40,6 +40,7 @@ describe("goose.api", function()
         "stop",
         "run",
         "run_new_session",
+        "rename_session",
         "goose_mode_chat",
         "goose_mode_auto",
         "goose_mode_approve",

@@ -143,6 +143,10 @@ function M.select_session()
   core.select_session()
 end
 
+function M.rename_session(new_name)
+  core.rename_session(new_name)
+end
+
 function M.toggle_pane()
   if not state.windows then
     core.open({ new_session = false, focus = "output" })
@@ -265,6 +269,14 @@ M.commands = {
     desc = "Select and load a goose session",
     fn = function()
       M.select_session()
+    end
+  },
+
+  rename_session = {
+    name = "GooseRenameSession",
+    desc = "Rename the current session. Prompts for a name if none is given",
+    fn = function(opts)
+      M.rename_session(opts.args)
     end
   },
 
@@ -409,7 +421,7 @@ M.commands = {
 function M.setup()
   -- Register commands without arguments
   for key, cmd in pairs(M.commands) do
-    if key ~= "run" and key ~= "run_new_session" then
+    if key ~= "run" and key ~= "run_new_session" and key ~= "rename_session" then
       vim.api.nvim_create_user_command(cmd.name, cmd.fn, {
         desc = cmd.desc
       })
@@ -420,6 +432,11 @@ function M.setup()
   vim.api.nvim_create_user_command(M.commands.run.name, M.commands.run.fn, {
     desc = M.commands.run.desc,
     nargs = "+"
+  })
+
+  vim.api.nvim_create_user_command(M.commands.rename_session.name, M.commands.rename_session.fn, {
+    desc = M.commands.rename_session.desc,
+    nargs = "?"
   })
 
   vim.api.nvim_create_user_command(M.commands.run_new_session.name, M.commands.run_new_session.fn, {

@@ -47,6 +47,34 @@ function M.select_session()
   end)
 end
 
+function M.rename_session(new_name)
+  local active = state.active_session
+  if not active then
+    vim.notify("No active session to rename", vim.log.levels.WARN)
+    return
+  end
+
+  local function apply(name)
+    name = name and vim.trim(name) or ""
+    if name == "" then return end
+
+    local ok, err = session.rename(active.name, name)
+    if not ok then
+      vim.notify("Failed to rename session: " .. (err or ""), vim.log.levels.ERROR)
+      return
+    end
+
+    active.description = name
+    if state.windows then topbar.render() end
+  end
+
+  if new_name and vim.trim(new_name) ~= "" then
+    apply(new_name)
+  else
+    vim.ui.input({ prompt = "Session name: ", default = active.description or "" }, apply)
+  end
+end
+
 function M.open(opts)
   opts = opts or { focus = "input", new_session = false }
 

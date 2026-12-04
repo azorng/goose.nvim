@@ -139,6 +139,7 @@ The plugin provides the following actions that can be triggered via keymaps, com
 | Close UI windows            | `<leader>gq`        | `:GooseClose`          | `require('goose.api').close()`               |
 | Toggle fullscreen mode      | `<leader>gf`        | `:GooseToggleFullscreen`| `require('goose.api').toggle_fullscreen()`    |
 | Select and load session     | `<leader>gs`        | `:GooseSelectSession`  | `require('goose.api').select_session()`      |
+| Rename current session      | -                   | `:GooseRenameSession [name]` | `require('goose.api').rename_session("name")` |
 | Set goose mode to `chat`    | `<leader>gmc`       | `:GooseModeChat`       | `require('goose.api').goose_mode_chat()`     |
 | Set goose mode to `auto`    | `<leader>gma`       | `:GooseModeAuto`       | `require('goose.api').goose_mode_auto()`     |
 | Set goose mode to `approve` | `<leader>gmp`       | `:GooseModeApprove`    | `require('goose.api').goose_mode_approve()`  |

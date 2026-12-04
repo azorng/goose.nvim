@@ -124,6 +124,40 @@ describe("goose.core", function()
     end)
   end)
 
+  describe("rename_session", function()
+    it("renames the active session with the given name", function()
+      local called
+      session.rename = function(id, name) called = { id, name }; return true end
+      state.windows = nil
+      state.active_session = { name = "20261204_1", description = "old" }
+
+      core.rename_session("  new name ")
+
+      assert.same({ "20261204_1", "new name" }, called)
+      assert.equal("new name", state.active_session.description)
+    end)
+
+    it("does nothing without an active session", function()
+      local called = false
+      session.rename = function() called = true; return true end
+      state.active_session = nil
+
+      core.rename_session("x")
+
+      assert.is_false(called)
+    end)
+
+    it("keeps the old description when the rename fails", function()
+      session.rename = function() return false, "boom" end
+      state.windows = nil
+      state.active_session = { name = "20261204_1", description = "old" }
+
+      core.rename_session("new")
+
+      assert.equal("old", state.active_session.description)
+    end)
+  end)
+
   describe("select_session", function()
     it("filters sessions and sets the active session based on user selection", function()
       -- Mock sessions data
