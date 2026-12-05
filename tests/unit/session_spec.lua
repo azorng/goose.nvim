@@ -21,7 +21,7 @@ describe("goose.session", function()
     io.popen = function(cmd)
       if cmd:match("goose session list") then
         -- Extract the workspace from the command
-        local workspace_in_cmd = cmd:match("%-%-working_dir%s+([^%s]+)")
+        local workspace_in_cmd = cmd:match("%-%-working_dir%s+(.+)$")
         if not workspace_in_cmd then
           return original_io_popen(cmd)
         end
@@ -42,7 +42,7 @@ describe("goose.session", function()
         local filtered = {}
         for _, s in ipairs(sessions) do
           local metadata = s.metadata or s
-          if metadata.working_dir == workspace_in_cmd then
+          if vim.fn.shellescape(metadata.working_dir) == workspace_in_cmd then
             table.insert(filtered, s)
           end
         end
@@ -141,24 +141,22 @@ describe("goose.session", function()
 
     it("handles custom session data", function()
       -- Mock sessions with custom data (most recent first)
+      mock_data.workspace = "/Users/jimmy/my project"
       mock_data.session_list = [[
         [
           {
             "id": "custom2",
-            "modified": "2025-03-03 13:00:00 UTC",
-            "metadata": {
-              "id": "custom2",
-              "working_dir": "/Users/jimmy/myproject1",
-              "description": "Custom Session 2",
-              "updated_at": "2025-03-03 13:00:00 UTC"
-            }
+            "working_dir": "/Users/jimmy/my project",
+            "name": "Custom Session 2",
+            "model_config": { "model_name": "stored-model" },
+            "updated_at": "2025-03-03 13:00:00 UTC"
           },
           {
             "id": "custom1",
             "modified": "2025-03-03 12:00:00 UTC",
             "metadata": {
               "id": "custom1",
-              "working_dir": "/Users/jimmy/myproject1",
+              "working_dir": "/Users/jimmy/my project",
               "description": "Custom Session 1",
               "updated_at": "2025-03-03 12:00:00 UTC"
             }
@@ -172,6 +170,7 @@ describe("goose.session", function()
       -- Should return the most recent (custom2, which is first in the list)
       assert.is_not_nil(result)
       assert.equal("custom2", result.name)
+      assert.equal("stored-model", result.model)
     end)
 
     it("handles empty session list", function()

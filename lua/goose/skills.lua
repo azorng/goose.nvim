@@ -9,6 +9,7 @@ local SKILLS_DIRS = {
   vim.fn.expand("~/.agents/skills"),
   vim.fn.expand("~/.config/goose/skills"),
   vim.fn.expand("~/.claude/skills"),
+  vim.fn.expand("~/.config/agents/skills"),
 }
 
 local function parse_frontmatter(content)

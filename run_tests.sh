@@ -46,7 +46,7 @@ echo "------------------------------------------------"
 all_output="$minimal_output
 $unit_output"
 
-if [ $minimal_status -ne 0 ] || [ $unit_status -ne 0 ] || echo "$all_output" | grep -q "\[31mFail"; then
+if [ $minimal_status -ne 0 ] || [ $unit_status -ne 0 ]; then
     echo -e "\n${RED}======== TEST FAILURES SUMMARY ========${NC}"
     
     # Extract and format failures

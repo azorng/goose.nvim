@@ -8,6 +8,7 @@ describe("goose.job", function()
   local test_file, buf_id
   local original_config
   local original_state
+  local original_new = Job.new
 
   -- Save original functions and config before each test
   before_each(function()
@@ -25,6 +26,7 @@ describe("goose.job", function()
 
   -- Restore original functions and config after each test
   after_each(function()
+    Job.new = original_new
     config.values = original_config
 
     -- Restore state
@@ -99,7 +101,7 @@ describe("goose.job", function()
   end)
 
   it("passes provider and model only for the session with an override", function()
-    state.session_models = { ["session-a"] = { provider = "p", model = "m" } }
+    state.pending_session_models = { ["session-a"] = { provider = "p", model = "m" } }
 
     state.active_session = { name = "session-a" }
     local args = job.build_args("hi")
@@ -110,6 +112,37 @@ describe("goose.job", function()
     joined = table.concat(job.build_args("hi"), " ")
     assert.falsy(joined:find("--provider", 1, true))
     assert.falsy(joined:find("--model", 1, true))
+  end)
+
+  it("consumes only the model selection applied by a successful run", function()
+    Job.new = function(_, opts)
+      return { start = function() end, on_exit = opts.on_exit }
+    end
+    local function start()
+      local done = false
+      job.execute("hi", { on_exit = function() done = true end })
+      local running = state.goose_run_job
+      return function(code)
+        running:on_exit(code, 0)
+        assert.is_true(vim.wait(500, function() return done end))
+      end
+    end
+
+    state.active_session = { name = "a" }
+    state.pending_session_models.a = { provider = "p", model = "first" }
+    local finish = start()
+    finish(1)
+    assert.equal("first", state.pending_session_models.a.model)
+
+    finish = start()
+    state.pending_session_models.a = { provider = "p", model = "second" }
+    finish(0)
+    assert.equal("second", state.pending_session_models.a.model)
+
+    finish = start()
+    state.active_session = { name = "b" }
+    finish(0)
+    assert.is_nil(state.pending_session_models.a)
   end)
 
   it("handles new session creation correctly", function()

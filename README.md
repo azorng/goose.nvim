@@ -30,7 +30,7 @@ This plugin provides a bridge between neovim and the [goose](https://github.com/
 
 ## 📋 Requirements
 
-- Goose CLI installed and available (see [Setting up goose](#-setting-up-goose) below)
+- Goose CLI 1.53.0 or newer (see [Setting up goose](#-setting-up-goose) below)
 
 ## 🚀 Installation
 
@@ -222,6 +222,7 @@ Skills are loaded from these directories. If two skills have the same name, the 
 4. `~/.agents/skills` (global)
 5. `~/.config/goose/skills` (global)
 6. `~/.claude/skills` (global)
+7. `~/.config/agents/skills` (global)
 
 Project paths are relative to Neovim's working directory.
 

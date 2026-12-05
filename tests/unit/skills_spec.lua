@@ -25,6 +25,7 @@ describe('goose.skills discovery', function()
     skill(root .. '/.agents/skills/priority', 'priority', 'project')
     skill(root .. '/.goose/skills/legacy', 'legacy', 'compatible')
     skill(shared .. '/priority', 'priority', 'global')
+    skill(root .. '/home/.config/agents/skills/configured', 'configured', 'global config')
     skill(root .. '/source', 'shared-example', 'symlink')
     assert(vim.loop.fs_symlink(root .. '/source', shared .. '/linked'))
     assert(vim.loop.fs_symlink(root .. '/missing', shared .. '/dangling'))
@@ -34,6 +35,9 @@ describe('goose.skills discovery', function()
     for _, item in ipairs(dofile(module_path).get_completable()) do
       found[item.word] = item.menu
     end
-    assert.same({ ['#priority'] = 'project', ['#legacy'] = 'compatible', ['#shared-example'] = 'symlink' }, found)
+    assert.same({
+      ['#priority'] = 'project', ['#legacy'] = 'compatible',
+      ['#shared-example'] = 'symlink', ['#configured'] = 'global config',
+    }, found)
   end)
 end)

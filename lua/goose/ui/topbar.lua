@@ -9,12 +9,12 @@ local LABELS = {
   NEW_SESSION_TITLE = "New session",
 }
 
-local function format_model_info()
+local function format_model_info(model)
   local cfg = config.get()
   local parts = {}
 
   if cfg.ui.display_model then
-    local model = info.model()
+    model = model or info.model()
     if model then
       model = model:match("[^/]+$") or model
       table.insert(parts, model)
@@ -42,20 +42,17 @@ local function create_winbar_text(description, model_info, win_width)
   end
 
   local padding = string.rep(" ", available_width - #description - #model_info)
-  return string.format(" %s%s%s ", description, padding, model_info)
+  return string.format(" %s%s%s ", description, padding, model_info):gsub("%%", "%%%%")
 end
 
-local function get_session_desc()
-  local session_desc = LABELS.NEW_SESSION_TITLE
+local function get_session_info()
+  local active = state.active_session
+  if not active then return LABELS.NEW_SESSION_TITLE end
 
-  if state.active_session then
-    local s = session.get_by_name(state.active_session.name)
-    if s and s.description ~= "" and s.description ~= nil then
-      session_desc = s.description
-    end
-  end
-
-  return session_desc
+  local saved = session.get_by_name(active.name) or active
+  local pending = state.pending_session_models[active.name]
+  local title = saved.description ~= "" and saved.description or LABELS.NEW_SESSION_TITLE
+  return title, pending and pending.model or saved.model
 end
 
 function M.render()
@@ -66,9 +63,10 @@ function M.render()
 
   vim.schedule(function()
     if not vim.api.nvim_win_is_valid(output_win) then return end
+    local title, model = get_session_info()
     vim.wo[output_win].winbar = create_winbar_text(
-      get_session_desc(),
-      format_model_info(),
+      title,
+      format_model_info(model),
       vim.api.nvim_win_get_width(output_win)
     )
   end)
