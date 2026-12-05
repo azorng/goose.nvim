@@ -194,6 +194,14 @@ function M.configure_provider()
     info.set(info.KEY.PROVIDER, selection.provider)
     info.set(info.KEY.MODEL, selection.model)
 
+    -- A resumed session keeps its stored model unless --provider/--model are passed.
+    if state.active_session then
+      state.session_models[state.active_session.name] = {
+        provider = selection.provider,
+        model = selection.model,
+      }
+    end
+
     if state.windows then
       topbar.render()
     else

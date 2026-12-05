@@ -15,6 +15,7 @@ M.last_sent_context = nil
 M.active_session = nil
 M.session_initialized = false
 M.new_session_name = nil
+M.session_models = {}
 
 -- job
 M.goose_run_job = nil
