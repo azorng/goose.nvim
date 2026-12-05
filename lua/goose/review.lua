@@ -7,12 +7,14 @@ M.__diff_tab = nil
 
 local git = {
   is_project = function()
-    if M.__is_git_project ~= nil then
+    local cwd = vim.fn.getcwd()
+    if M.__is_git_project ~= nil and M.__git_cwd == cwd then
       return M.__is_git_project
     end
 
-    local git_dir = Path:new(vim.fn.getcwd()):joinpath('.git')
-    M.__is_git_project = git_dir:exists() and git_dir:is_dir()
+    local result = vim.fn.system({ "git", "rev-parse", "--is-inside-work-tree" })
+    M.__is_git_project = vim.v.shell_error == 0 and vim.trim(result) == "true"
+    M.__git_cwd = cwd
     return M.__is_git_project
   end,
 
