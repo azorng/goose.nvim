@@ -23,7 +23,7 @@ function M.build_args(message)
     table.insert(args, state.active_session.name)
     table.insert(args, "--resume")
 
-    local override = state.session_models[state.active_session.name]
+    local override = state.pending_session_models[state.active_session.name]
     if override then
       vim.list_extend(args, { "--provider", override.provider, "--model", override.model })
     end
@@ -40,6 +40,8 @@ function M.execute(prompt, handlers)
   local message = context.format_message(prompt)
 
   local args = M.build_args(message)
+  local session_id = state.active_session and state.active_session.name
+  local override = state.pending_session_models[session_id]
 
   state.goose_run_job = Job:new({
     command = 'goose',
@@ -63,8 +65,11 @@ function M.execute(prompt, handlers)
         end)
       end
     end,
-    on_exit = function()
+    on_exit = function(_, code, signal)
       vim.schedule(function()
+        if override and code == 0 and signal == 0 and state.pending_session_models[session_id] == override then
+          state.pending_session_models[session_id] = nil
+        end
         handlers.on_exit()
       end)
     end

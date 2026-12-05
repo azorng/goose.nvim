@@ -48,6 +48,8 @@ function M.select_session()
 end
 
 function M.rename_session(new_name)
+  if not M.goose_ok() then return end
+  M.initialize_session(false)
   local active = state.active_session
   if not active then
     vim.notify("No active session to rename", vim.log.levels.WARN)
@@ -188,18 +190,17 @@ function M.add_file_to_context()
 end
 
 function M.configure_provider()
+  if not M.goose_ok() then return end
+  M.initialize_session(false)
+  local active = state.active_session
   provider.select(function(selection)
     if not selection then return end
 
     info.set(info.KEY.PROVIDER, selection.provider)
     info.set(info.KEY.MODEL, selection.model)
 
-    -- A resumed session keeps its stored model unless --provider/--model are passed.
-    if state.active_session then
-      state.session_models[state.active_session.name] = {
-        provider = selection.provider,
-        model = selection.model,
-      }
+    if active then
+      state.pending_session_models[active.name] = selection
     end
 
     if state.windows then

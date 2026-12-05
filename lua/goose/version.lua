@@ -1,6 +1,6 @@
 local M = {}
 
-M.MIN_GOOSE_VERSION = "1.28.0"
+M.MIN_GOOSE_VERSION = "1.53.0"
 
 local function parse(version_str)
   local major, minor, patch = version_str:match("^%s*(%d+)%.(%d+)%.(%d+)")
@@ -19,7 +19,7 @@ local function compare(v1, v2)
 end
 
 function M.get_current()
-  local output = vim.fn.system('goose --version')
+  local output = vim.fn.system({ 'goose', '--version' })
   return vim.trim(output)
 end
 

@@ -2,7 +2,7 @@ local M = {}
 
 function M.get_sessions()
   local workspace = vim.fn.getcwd()
-  local handle = io.popen('goose session list --format json --limit 50 --working_dir ' .. workspace)
+  local handle = io.popen('goose session list --format json --limit 50 --working_dir ' .. vim.fn.shellescape(workspace))
   if not handle then return nil end
 
   local result = handle:read("*a")
@@ -16,6 +16,7 @@ function M.get_sessions()
     return {
       workspace = metadata.working_dir,
       description = metadata.description or metadata.name,
+      model = vim.tbl_get(metadata, 'model_config', 'model_name'),
       message_count = metadata.message_count,
       tokens = metadata.total_tokens,
       modified = metadata.updated_at or session.modified,

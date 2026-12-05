@@ -7,6 +7,7 @@ M.__diff_tab = nil
 
 local git = {
   is_project = function()
+    if vim.fn.executable('git') == 0 then return false end
     local cwd = vim.fn.getcwd()
     if M.__is_git_project ~= nil and M.__git_cwd == cwd then
       return M.__is_git_project
@@ -24,13 +25,15 @@ local git = {
   end,
 
   is_tracked = function(file_path)
-    local success = os.execute('git ls-files --error-unmatch "' .. file_path .. '" > /dev/null 2>&1')
-    return success == 0
+    local result = vim.system({ 'git', '--literal-pathspecs', 'ls-files', '--error-unmatch', '--', file_path }):wait()
+    return result.code == 0
   end,
 
   get_head_content = function(file_path, output_path)
-    local success = os.execute('git show HEAD:"' .. file_path .. '" > "' .. output_path .. '" 2>/dev/null')
-    return success == 0
+    local result = vim.system({ 'git', 'show', 'HEAD:./' .. file_path }):wait()
+    if result.code ~= 0 then return false end
+    Path:new(output_path):write(result.stdout, 'w')
+    return true
   end
 }
 
@@ -58,10 +61,12 @@ local function revert_file(file_path, snapshot_path)
     Path:new(snapshot_path):copy({ destination = file_path, override = true })
   elseif git.is_tracked(file_path) then
     local temp_file = Path:new(vim.fn.tempname())
-    if git.get_head_content(file_path, tostring(temp_file)) then
-      temp_file:copy({ destination = file_path, override = true })
-      temp_file:rm()
+    if not git.get_head_content(file_path, tostring(temp_file)) then
+      vim.notify("Could not read " .. file_path .. " from HEAD", vim.log.levels.WARN)
+      return false
     end
+    temp_file:copy({ destination = file_path, override = true })
+    temp_file:rm()
   else
     local absolute_path = vim.fn.fnamemodify(file_path, ":p")
     local bufnr = vim.fn.bufnr(absolute_path)
@@ -258,7 +263,7 @@ M.close_diff = function()
   close_diff_tab()
 end
 
-M.check_cleanup_breakpoint = function()
+M.check_cleanup_breakpoint = require_git_project(function()
   local changed_files = get_changed_files()
   if #changed_files == 0 then
     local snapshot_base = get_snapshot_dir()
@@ -266,7 +271,7 @@ M.check_cleanup_breakpoint = function()
       snapshot_base:rm({ recursive = true })
     end
   end
-end
+end, true)
 
 M.set_breakpoint = require_git_project(function()
   local snapshot_base = get_snapshot_dir()

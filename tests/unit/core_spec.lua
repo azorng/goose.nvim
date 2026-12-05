@@ -3,12 +3,15 @@ local state = require("goose.state")
 local ui = require("goose.ui.ui")
 local session = require("goose.session")
 local job = require("goose.job")
+local stub = require("luassert.stub")
 
 describe("goose.core", function()
-  local original_state
+  local original_state, snapshot
 
   before_each(function()
     original_state = vim.deepcopy(state)
+    snapshot = assert:snapshot()
+    stub(core, "goose_ok", true)
 
     -- Mock required functions
     ui.create_windows = function()
@@ -31,6 +34,7 @@ describe("goose.core", function()
   end)
 
   after_each(function()
+    snapshot:revert()
     -- Restore state
     for k, v in pairs(original_state) do
       state[k] = v
@@ -124,17 +128,38 @@ describe("goose.core", function()
     end)
   end)
 
+  it("applies a first-use model selection to the session that will resume", function()
+    state.active_session = nil
+    state.windows = nil
+    state.session_initialized = false
+    session.get_last_session = function() return { name = "last" } end
+    stub(require("goose.provider"), "select", function(cb)
+      cb({ provider = "ollama", model = "chosen", display = "ollama: chosen" })
+    end)
+    stub(require("goose.info"), "set")
+
+    core.configure_provider()
+
+    assert.equal("last", state.active_session.name)
+    assert.equal("chosen", state.pending_session_models.last.model)
+  end)
+
   describe("rename_session", function()
     it("renames the active session with the given name", function()
       local called
       session.rename = function(id, name) called = { id, name }; return true end
-      state.windows = nil
+      state.windows = { output_win = vim.api.nvim_get_current_win() }
       state.active_session = { name = "20261204_1", description = "old" }
+      stub(vim, "schedule", function(fn) fn() end)
+      stub(session, "get_by_name", function()
+        return { description = state.active_session.description, model = "saved-model" }
+      end)
 
-      core.rename_session("  new name ")
+      core.rename_session("  100% complete ")
 
-      assert.same({ "20261204_1", "new name" }, called)
-      assert.equal("new name", state.active_session.description)
+      assert.same({ "20261204_1", "100% complete" }, called)
+      local text = vim.api.nvim_eval_statusline(vim.wo.winbar, { use_winbar = true }).str
+      assert.matches("100%% complete%s+saved%-model", text)
     end)
 
     it("does nothing without an active session", function()
