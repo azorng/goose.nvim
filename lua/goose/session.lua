@@ -49,6 +49,16 @@ function M.export(session_name)
   return json_content
 end
 
+function M.rename(session_id, new_name)
+  local result = vim.system({
+    'goose', 'session', 'rename', '--session-id', session_id, '--new-name', new_name
+  }):wait()
+  if result.code ~= 0 then
+    return false, vim.trim(result.stderr or '')
+  end
+  return true
+end
+
 function M.get_by_name(name)
   local sessions = M.get_sessions()
   if not sessions then return nil end

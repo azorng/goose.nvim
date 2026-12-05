@@ -16,6 +16,7 @@ M.defaults = {
       close = '<leader>gq',
       toggle_fullscreen = '<leader>gf',
       select_session = '<leader>gs',
+      rename_session = '<leader>gn',
       goose_mode_chat = '<leader>gmc',
       goose_mode_auto = '<leader>gma',
       goose_mode_approve = '<leader>gmp',
